@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="rizz-version" content="102">
+<meta name="rizz-version" content="103">
 <title>내 업무</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap">
@@ -559,8 +559,8 @@ body[data-theme="clay"] .pv-bar i{ display:block; height:100%; border-radius:3px
 
 <style id="personal3css">
 /* 개인용 3: 탭 4개(오늘·일정·빠른 메모·자료) */
-.tabs button[data-tab="links"]{ display:block !important; }
-body[data-theme] .tabs button[data-tab="links"]{ display:flex !important; }
+html body .tabs button[data-tab="links"], html body[data-theme] .tabs button[data-tab="links"]{ display:block !important; }
+html body[data-theme="game"] .tabs button[data-tab="links"]{ display:flex !important; }
 .tabs button b.tc{ font-weight:600; margin-left:4px; font-size:12px; opacity:.75; font-variant-numeric:tabular-nums; }
 .tabs button[aria-selected="true"] b.tc{ opacity:1; color:var(--color-accent); }
 [data-pane="links"] .crumb, .msheet [data-m="links"]{ display:none !important; }
@@ -674,7 +674,7 @@ body[data-theme] .tabs button[data-tab="links"]{ display:flex !important; }
 </section>
 
 <script>
-var APP_VERSION = 102, REQUIRED_HOST = 5;
+var APP_VERSION = 103, REQUIRED_HOST = 5;
 var CFG = window.__RIZZ || {};
 var host = (window.chrome && window.chrome.webview) ? window.chrome.webview : null;
 function send(m){ if (host) host.postMessage(m); }
