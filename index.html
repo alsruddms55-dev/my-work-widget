@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="rizz-version" content="103">
+<meta name="rizz-version" content="104">
 <title>내 업무</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap">
@@ -559,8 +559,12 @@ body[data-theme="clay"] .pv-bar i{ display:block; height:100%; border-radius:3px
 
 <style id="personal3css">
 /* 개인용 3: 탭 4개(오늘·일정·빠른 메모·자료) */
-html body .tabs button[data-tab="links"], html body[data-theme] .tabs button[data-tab="links"]{ display:block !important; }
-html body[data-theme="game"] .tabs button[data-tab="links"]{ display:flex !important; }
+html body .tabs button[data-tab="links"], html body[data-theme] .tabs button[data-tab="links"], html body .tabs button[data-tab="bag"], html body[data-theme] .tabs button[data-tab="bag"]{ display:block !important; }
+html body[data-theme="game"] .tabs button[data-tab="links"], html body[data-theme="game"] .tabs button[data-tab="bag"]{ display:flex !important; }
+[data-pane="bag"] .crumb, .msheet [data-m="bag"]{ display:none !important; }
+.tabs button{ white-space:nowrap; }
+body.dropping .panel::after{ content:"여기에 놓으면 파일 가방에 넣어요"; position:fixed; inset:8px; z-index:60; display:flex; align-items:center; justify-content:center; border:2px dashed var(--color-accent); border-radius:20px; background:color-mix(in oklab, var(--color-paper) 85%, transparent); color:var(--color-accent); font-size:16px; font-weight:600; pointer-events:none; }
+.bagcard.dragout{ cursor:grab; }
 .tabs button b.tc{ font-weight:600; margin-left:4px; font-size:12px; opacity:.75; font-variant-numeric:tabular-nums; }
 .tabs button[aria-selected="true"] b.tc{ opacity:1; color:var(--color-accent); }
 [data-pane="links"] .crumb, .msheet [data-m="links"]{ display:none !important; }
@@ -591,7 +595,7 @@ html body[data-theme="game"] .tabs button[data-tab="links"]{ display:flex !impor
     <h5>할 일</h5>
     <ul><li>아래 칸에 적고 Enter. "15시 보고서", "오후 3시 회의"처럼 시간을 같이 쓰면 그 시각에 알림이 와요.</li><li>동그라미를 누르면 완료, 글자를 누르면 묶음·시간·세부 내용을 고쳐요.</li><li>안 끝낸 일은 다음 날로 넘어가요. 묶음 이름은 메뉴 > 업무 묶음 이름 바꾸기.</li></ul>
     <h5>빠른 메모·자료</h5>
-    <ul><li>빠른 메모는 아무거나 적어 두는 곳이에요. 자동 저장되고, 줄을 골라 "할 일로 넣기"를 누르면 할 일이 돼요.</li><li>자료 탭에는 자주 여는 링크를 넣어 두세요. 탭은 Alt+1~4로도 바꿔요.</li></ul>
+    <ul><li>빠른 메모는 아무거나 적어 두는 곳이에요. 자동 저장되고, 줄을 골라 "할 일로 넣기"를 누르면 할 일이 돼요.</li><li>자료 탭에는 자주 여는 링크를 넣어 두세요. 탭은 Alt+1~5로도 바꿔요.</li><li>파일을 위젯 아무 데나 끌어다 놓으면 파일 가방에 들어가요(접혀 있으면 열려요). 가방 파일을 끌어서 바탕화면·폴더에 놓으면 복사본이 나와요.</li></ul>
     <h5>일정과 반복</h5>
     <ul><li>아래 칸에 "12/20 15시 치과", "내일 오후 2시 미팅"처럼 쓰면 일정이 바로 들어가요.</li><li>달력에서 날짜를 누르면 그날 일정이 나와요. 일정을 누르면 고치고, 꾹 누르면 날짜를 옮겨요.</li><li>일정이 있는 날은 오전 10시, 시작 10분 전, 시작할 때 알림이 와요(메뉴에서 끄기).</li><li>매주 하는 일은 "+ 반복 업무 추가"로 한 번만 넣어요.</li></ul>
     <h5>위젯 다루기</h5>
@@ -674,7 +678,7 @@ html body[data-theme="game"] .tabs button[data-tab="links"]{ display:flex !impor
 </section>
 
 <script>
-var APP_VERSION = 103, REQUIRED_HOST = 5;
+var APP_VERSION = 104, REQUIRED_HOST = 5;
 var CFG = window.__RIZZ || {};
 var host = (window.chrome && window.chrome.webview) ? window.chrome.webview : null;
 function send(m){ if (host) host.postMessage(m); }
@@ -717,7 +721,7 @@ function seed(){
     tasks: [t('top', '11/11 웨비나 준비')] };
 }
 var S = null; try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-if (!S || !S.tasks) S = seed();
+if (!S || !S.tasks) S = (window.__RIZZ && window.__RIZZ.personal) ? { me: '나', tasks: [], events: [], routines: [], links: [], dumps: [], focus: {}, rdone: {}, meetings: {} } : seed();
 ['links', 'routines', 'events', 'dumps'].forEach(function(k){ if (!S[k]) S[k] = []; });
 if (!S.focus) S.focus = {}; if (!S.rdone) S.rdone = {}; if (!S.meetings) S.meetings = {};
 S.me = normName(S.me); [S.tasks, S.routines, S.links, S.events].forEach(function(a){ (a || []).forEach(normData); }); Object.keys(S.meetings).forEach(function(k){ normData(S.meetings[k]); });
@@ -2316,9 +2320,9 @@ bkCheck(); setInterval(bkCheck, 60 * 60 * 1000);
 (function(){
 if (!(window.__RIZZ && window.__RIZZ.personal)) return;
 var tabs = document.querySelector('.tabs'); if (!tabs) return;
-var ORDER = ['tasks', 'events', 'dump', 'links'], NAME = { tasks: '오늘', events: '일정', dump: '빠른 메모', links: '자료' };
+var ORDER = ['tasks', 'events', 'dump', 'links', 'bag'], NAME = { tasks: '오늘', events: '일정', dump: '빠른 메모', links: '자료', bag: '파일 가방' };
 ORDER.forEach(function(k){ var b = tabs.querySelector('[data-tab="' + k + '"]'); if (b) tabs.appendChild(b); });
-['notes', 'bag'].forEach(function(k){ var b = tabs.querySelector('[data-tab="' + k + '"]'); if (b) tabs.appendChild(b); });
+['notes'].forEach(function(k){ var b = tabs.querySelector('[data-tab="' + k + '"]'); if (b) tabs.appendChild(b); });
 function counts(){
   var d = today(), me = S.me;
   var t = tasksOn(d), r = routinesOn(d);
@@ -2338,7 +2342,7 @@ tabs.addEventListener('click', function(e){ var b = e.target.closest('[data-tab]
 var last = localStorage.getItem('rizz-lasttab');
 if (last && last !== 'tasks') { var lb = tabs.querySelector('[data-tab="' + last + '"]'); if (lb) setTimeout(function(){ lb.click(); }, 0); }
 /* Alt+1~4 */
-document.addEventListener('keydown', function(e){ if (!e.altKey || e.ctrlKey || document.body.dataset.mode !== 'open') return; var n = +e.key; if (n >= 1 && n <= 4) { var b = tabs.querySelector('[data-tab="' + ORDER[n - 1] + '"]'); if (b) { e.preventDefault(); b.click(); } } }, true);
+document.addEventListener('keydown', function(e){ if (!e.altKey || e.ctrlKey || document.body.dataset.mode !== 'open') return; var n = +e.key; if (n >= 1 && n <= 5) { var b = tabs.querySelector('[data-tab="' + ORDER[n - 1] + '"]'); if (b) { e.preventDefault(); b.click(); } } }, true);
 /* 빠른 메모: 적어 두면 저장(백업에도 들어감), 고른 줄 또는 전체를 할 일로 */
 var ta = document.getElementById('dumpText'), now = document.getElementById('dumpNow');
 if (ta) {
@@ -2379,6 +2383,46 @@ if (evPane && toggles) {
   evPane.insertBefore(f, toggles);
   f.addEventListener('submit', function(e){ e.preventDefault(); var i = document.getElementById('evQuick'); var v = i.value.trim(); if (!v) return; var ev = parseEv(v); if (!ev.t) return; ev.id = nid(); S.events.push(ev); save(); i.value = ''; render(); showUndo("'" + ev.t + "' " + md(ev.date) + (ev.tm ? ' ' + ev.tm : '') + '에 넣었어요', function(){ S.events = S.events.filter(function(x){ return x.id !== ev.id; }); save(); render(); }); });
   f.addEventListener('keydown', function(e){ e.stopPropagation(); });
+}
+})();
+</script>
+
+<script>
+/* 개인용 4: 파일 가방 탭, 아무 데나 끌어다 넣기, 끌어서 빼기(본체 12 이상) */
+(function(){
+if (!(window.__RIZZ && window.__RIZZ.personal)) return;
+var HOST = (window.__RIZZ || {}).host || 0;
+function hasFiles(e){ return e.dataTransfer && [].slice.call(e.dataTransfer.types || []).indexOf('Files') >= 0; }
+function goBag(){ var b = document.querySelector('.tabs [data-tab="bag"]'); if (b && ui.tab !== 'bag') b.click(); }
+var depth = 0;
+document.addEventListener('dragenter', function(e){ if (!hasFiles(e) || !bagSupported()) return; depth++; if (document.body.dataset.mode !== 'open') openPanel(); goBag(); document.body.classList.add('dropping'); }, true);
+document.addEventListener('dragleave', function(e){ if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) document.body.classList.remove('dropping'); }, true);
+async function importFiles(files){
+  for (var i = 0; i < files.length; i++) {
+    var file = files[i]; if (file.size > 25 * 1048576) { bagMessage('25 MB가 넘는 파일은 "파일 넣기" 버튼으로 골라주세요.'); continue; }
+    bagBusy = true; renderBag(); bagMessage(file.name + ' 넣는 중…');
+    try {
+      var data = await new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(String(r.result).split(',')[1]); }; r.onerror = rej; r.readAsDataURL(file); });
+      send('bagimport\n' + JSON.stringify({ name: file.name, base64: data }));
+      await new Promise(function(res){ var st = Date.now(); var h = setInterval(function(){ if (!bagBusy || Date.now() - st > 30000) { clearInterval(h); res(); } }, 100); });
+    } catch (err) { bagBusy = false; bagMessage('파일을 넣지 못했어요.'); }
+  }
+  renderBag();
+}
+document.addEventListener('drop', function(e){
+  if (!hasFiles(e)) return; depth = 0; document.body.classList.remove('dropping');
+  if (e.target.closest && e.target.closest('#bagDrop')) return; /* 원래 넣기 칸은 기존 동작 */
+  e.preventDefault(); e.stopPropagation(); if (!bagSupported() || bagBusy) return;
+  var files = [].slice.call(e.dataTransfer.files || []); if (files.length) { goBag(); importFiles(files); }
+}, true);
+/* 끌어서 빼기 */
+if (HOST >= 12) {
+  var st = null;
+  document.addEventListener('pointerdown', function(e){ var c = e.target.closest && e.target.closest('.bagcard [data-bid]'); if (!c || e.button !== 0) return; st = { x: e.screenX, y: e.screenY, id: c.dataset.bid }; }, true);
+  document.addEventListener('pointermove', function(e){ if (!st) return; if (Math.abs(e.screenX - st.x) + Math.abs(e.screenY - st.y) > 8) { var id = st.id; st = null; window.__bagDragged = Date.now(); send('bagdrag\n' + id); } }, true);
+  document.addEventListener('pointerup', function(){ st = null; }, true);
+  document.addEventListener('click', function(e){ if (window.__bagDragged && Date.now() - window.__bagDragged < 1500 && e.target.closest && e.target.closest('.bagcard')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  new MutationObserver(function(){ document.querySelectorAll('.bagcard:not(.dragout)').forEach(function(c){ c.classList.add('dragout'); c.title = '끌어서 바탕화면·폴더에 놓으면 복사돼요'; }); }).observe(document.body, { subtree: true, childList: true });
 }
 })();
 </script>
