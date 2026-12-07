@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="rizz-version" content="101">
+<meta name="rizz-version" content="102">
 <title>내 업무</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap">
@@ -544,7 +544,7 @@ body[data-theme="clay"] .pv-bar i{ display:block; height:100%; border-radius:3px
 <style id="personal2css">
 /* 개인용 2: 담당·함께 칸 숨기기, 되돌리기 바는 위쪽에 */
 .edit [data-e="who"], .edit[data-rid] .line.withs{ display:none !important; }
-.undo{ top: 62px; bottom: auto !important; }
+.undo{ bottom: 62px !important; }
 .bkbar{ margin:8px 0 0; display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:10px; background:var(--color-accent-soft); color:var(--color-ink); font-size:12.5px; }
 .bkbar span{ flex:1; }
 .bkbar button{ border:0; border-radius:7px; padding:4px 10px; cursor:pointer; font:inherit; }
@@ -555,6 +555,21 @@ body[data-theme="clay"] .pv-bar i{ display:block; height:100%; border-radius:3px
 .namebox h4{ margin:0; font-size:17px; } .namebox p{ margin:0; font-size:12.5px; color:var(--color-muted); }
 .namebox input{ font-size:15px; padding:8px 10px; }
 .namebox button{ border:0; border-radius:9px; padding:8px; font:inherit; font-weight:600; background:var(--color-accent); color:var(--color-accent-ink); cursor:pointer; }
+</style>
+
+<style id="personal3css">
+/* 개인용 3: 탭 4개(오늘·일정·빠른 메모·자료) */
+.tabs button[data-tab="links"]{ display:block !important; }
+body[data-theme] .tabs button[data-tab="links"]{ display:flex !important; }
+.tabs button b.tc{ font-weight:600; margin-left:4px; font-size:12px; opacity:.75; font-variant-numeric:tabular-nums; }
+.tabs button[aria-selected="true"] b.tc{ opacity:1; color:var(--color-accent); }
+[data-pane="links"] .crumb, .msheet [data-m="links"]{ display:none !important; }
+#dumpList{ display:none !important; }
+#linkCats, #linkTask{ display:none !important; }
+.dumpbox textarea#dumpText{ min-height:300px; }
+.memohint{ font-size:12px; color:var(--color-muted); margin-right:auto; }
+.evquick{ display:flex; gap:6px; margin-top:8px; }
+.evquick input{ flex:1; }
 </style>
 </head>
 <body data-mode="closed">
@@ -575,10 +590,10 @@ body[data-theme="clay"] .pv-bar i{ display:block; height:100%; border-radius:3px
     <h4>사용법<button class="btn" data-act="help">닫기</button></h4>
     <h5>할 일</h5>
     <ul><li>아래 칸에 적고 Enter. "15시 보고서", "오후 3시 회의"처럼 시간을 같이 쓰면 그 시각에 알림이 와요.</li><li>동그라미를 누르면 완료, 글자를 누르면 묶음·시간·세부 내용을 고쳐요.</li><li>안 끝낸 일은 다음 날로 넘어가요. 묶음 이름은 메뉴 > 업무 묶음 이름 바꾸기.</li></ul>
-    <h5>쏟아내기</h5>
-    <ul><li>생각나는 대로 여러 줄 적고 "바로 넣기"를 누르면 한 줄이 할 일 하나가 돼요.</li></ul>
+    <h5>빠른 메모·자료</h5>
+    <ul><li>빠른 메모는 아무거나 적어 두는 곳이에요. 자동 저장되고, 줄을 골라 "할 일로 넣기"를 누르면 할 일이 돼요.</li><li>자료 탭에는 자주 여는 링크를 넣어 두세요. 탭은 Alt+1~4로도 바꿔요.</li></ul>
     <h5>일정과 반복</h5>
-    <ul><li>달력에서 날짜를 누르면 그날 일정이 나와요. 일정을 누르면 고치고, 꾹 누르면 날짜를 옮겨요.</li><li>일정이 있는 날은 오전 10시, 시작 10분 전, 시작할 때 알림이 와요(메뉴에서 끄기).</li><li>매주 하는 일은 "+ 반복 업무 추가"로 한 번만 넣어요.</li></ul>
+    <ul><li>아래 칸에 "12/20 15시 치과", "내일 오후 2시 미팅"처럼 쓰면 일정이 바로 들어가요.</li><li>달력에서 날짜를 누르면 그날 일정이 나와요. 일정을 누르면 고치고, 꾹 누르면 날짜를 옮겨요.</li><li>일정이 있는 날은 오전 10시, 시작 10분 전, 시작할 때 알림이 와요(메뉴에서 끄기).</li><li>매주 하는 일은 "+ 반복 업무 추가"로 한 번만 넣어요.</li></ul>
     <h5>위젯 다루기</h5>
     <ul><li>막대에 마우스를 올리면 열려요. 막대나 위쪽 날짜 부분을 끌면 위치를 옮겨요.</li><li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> 펼치기·접기, <kbd>Esc</kbd> 닫기. "항상 펼쳐 두기"를 켜면 안 접혀요.</li><li>지우거나 넣으면 위에 "되돌리기"가 7초 동안 떠요.</li></ul>
     <h5>기록 지키기</h5>
@@ -659,7 +674,7 @@ body[data-theme="clay"] .pv-bar i{ display:block; height:100%; border-radius:3px
 </section>
 
 <script>
-var APP_VERSION = 101, REQUIRED_HOST = 5;
+var APP_VERSION = 102, REQUIRED_HOST = 5;
 var CFG = window.__RIZZ || {};
 var host = (window.chrome && window.chrome.webview) ? window.chrome.webview : null;
 function send(m){ if (host) host.postMessage(m); }
@@ -1881,7 +1896,7 @@ function renderSum(){ var m=mine(); sum.innerHTML='<span>내 할 일 <b>'+m.left
 function applyView(){ ui.filter=view==='me'?(S.me||'전체'):'전체'; document.body.dataset.view=view; }
 applyView();
 // 아래 추가 칸: 한 줄, 묶음은 제목으로 자동
-var ag=$q('#addGroup'); if(ag){ ag.value='etc'; ag.style.display='none'; } var at=$q('#addText'); if(at) at.placeholder='+ 할 일 바로 추가 (Enter). 긴 글은 쏟아내기에';
+var ag=$q('#addGroup'); if(ag){ ag.value='etc'; ag.style.display='none'; } var at=$q('#addText'); if(at) at.placeholder='+ 할 일 추가 (Enter) · 여러 줄 붙여넣기도 돼요';
 // 끝낸 일 접기
 document.body.dataset.donefold=localStorage.getItem('rizz-donefold')||'on';
 function renderDoneFoot(){ var l=$q('#list'); if(!l) return; var n=l.querySelectorAll('.row input[type="checkbox"]:checked').length; var f=document.createElement('button'); f.type='button'; f.className='donefoot'; f.id='doneFoot'; var on=document.body.dataset.donefold==='on'; f.innerHTML=deco(GING)+(n?(on?'끝낸 일 '+n+'개 보기 ›':'끝낸 일 숨기기'):'아직 끝낸 일이 없어요'); if(!n) f.disabled=true; l.appendChild(f); }
@@ -2275,7 +2290,7 @@ function timeLine(line){
 window.__timeLine = timeLine;
 var addF = document.getElementById('addForm');
 if (addF) addF.addEventListener('submit', function(){ var i = document.getElementById('addText'); if (i && i.value.indexOf('\n') < 0) i.value = timeLine(i.value); }, true);
-document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#dumpNow'); if (!b) return; var ta = document.getElementById('dumpText'); if (ta) ta.value = ta.value.split('\n').map(timeLine).join('\n'); }, true);
+
 /* 백업 알림: 마지막 백업(또는 처음 쓴 날)에서 7일 지나면 위쪽에 한 줄 */
 if (!localStorage.getItem('rizz-bk-last')) localStorage.setItem('rizz-bk-last', String(Date.now()));
 document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-m="bkout"]')) { localStorage.setItem('rizz-bk-last', String(Date.now())); localStorage.removeItem('rizz-bk-snooze'); var bar = document.querySelector('.bkbar'); if (bar) bar.remove(); } }, true);
@@ -2293,6 +2308,78 @@ function bkCheck(){
   bar.querySelector('.go').onclick = function(){ localStorage.setItem('rizz-bk-last', String(Date.now())); localStorage.removeItem('rizz-bk-snooze'); bar.remove(); send('backup\n' + JSON.stringify({ app: 'rizz-my-widget', at: new Date().toISOString(), S: S })); };
 }
 bkCheck(); setInterval(bkCheck, 60 * 60 * 1000);
+})();
+</script>
+
+<script>
+/* 개인용 3: 탭 정리(오늘·일정·빠른 메모·자료), 탭에 개수, 마지막 탭 기억, Alt+1~4, 빠른 메모 저장·할 일로 넣기, 일정 바로 넣기 */
+(function(){
+if (!(window.__RIZZ && window.__RIZZ.personal)) return;
+var tabs = document.querySelector('.tabs'); if (!tabs) return;
+var ORDER = ['tasks', 'events', 'dump', 'links'], NAME = { tasks: '오늘', events: '일정', dump: '빠른 메모', links: '자료' };
+ORDER.forEach(function(k){ var b = tabs.querySelector('[data-tab="' + k + '"]'); if (b) tabs.appendChild(b); });
+['notes', 'bag'].forEach(function(k){ var b = tabs.querySelector('[data-tab="' + k + '"]'); if (b) tabs.appendChild(b); });
+function counts(){
+  var d = today(), me = S.me;
+  var t = tasksOn(d), r = routinesOn(d);
+  var left = t.filter(function(x){ return !x.done; }).length + r.filter(function(o){ return !o.done; }).length;
+  var ev = (S.events || []).filter(function(e){ return e.date === d; }).length;
+  return { tasks: left, events: ev };
+}
+function labels(){
+  var c = counts();
+  ORDER.forEach(function(k){ var b = tabs.querySelector('[data-tab="' + k + '"]'); if (!b) return; var n = c[k]; var html = NAME[k] + (n ? '<b class="tc">' + n + '</b>' : ''); if (b.dataset.lab !== html) { b.dataset.lab = html; b.innerHTML = html; } });
+}
+var basePill = window.renderPill;
+window.renderPill = renderPill = function(){ try { basePill.apply(this, arguments); } catch (e) {} try { labels(); } catch (e) {} };
+labels();
+/* 마지막 탭 기억 */
+tabs.addEventListener('click', function(e){ var b = e.target.closest('[data-tab]'); if (b && ORDER.indexOf(b.dataset.tab) >= 0) localStorage.setItem('rizz-lasttab', b.dataset.tab); });
+var last = localStorage.getItem('rizz-lasttab');
+if (last && last !== 'tasks') { var lb = tabs.querySelector('[data-tab="' + last + '"]'); if (lb) setTimeout(function(){ lb.click(); }, 0); }
+/* Alt+1~4 */
+document.addEventListener('keydown', function(e){ if (!e.altKey || e.ctrlKey || document.body.dataset.mode !== 'open') return; var n = +e.key; if (n >= 1 && n <= 4) { var b = tabs.querySelector('[data-tab="' + ORDER[n - 1] + '"]'); if (b) { e.preventDefault(); b.click(); } } }, true);
+/* 빠른 메모: 적어 두면 저장(백업에도 들어감), 고른 줄 또는 전체를 할 일로 */
+var ta = document.getElementById('dumpText'), now = document.getElementById('dumpNow');
+if (ta) {
+  if (typeof S.memo === 'string' && !ta.value) ta.value = S.memo;
+  ta.placeholder = '아무거나 적어 두세요. 자동으로 저장돼요.\n\n할 일로 만들 줄을 드래그로 고르고 "할 일로 넣기"를 누르면 오늘 할 일이 돼요. 고르지 않으면 전체가 들어가요.';
+  var tmr = null;
+  ta.addEventListener('input', function(){ clearTimeout(tmr); tmr = setTimeout(function(){ S.memo = ta.value; localStorage.setItem(KEY, JSON.stringify(S)); }, 400); });
+}
+if (now && ta) {
+  now.textContent = '할 일로 넣기'; now.title = '고른 줄(없으면 전체)을 오늘 할 일로 넣어요';
+  var hint = document.createElement('span'); hint.className = 'memohint'; hint.textContent = '자동 저장됨'; now.parentNode.insertBefore(hint, now);
+  now.addEventListener('click', function(e){
+    e.stopImmediatePropagation(); e.preventDefault();
+    var a = ta.selectionStart, z = ta.selectionEnd, v = ta.value, picked, keep;
+    if (z > a) { var ls = v.lastIndexOf('\n', a - 1) + 1, le = v.indexOf('\n', z - 1); if (le < 0) le = v.length; picked = v.slice(ls, le); keep = (v.slice(0, ls) + v.slice(le + 1)).replace(/^\n+|\n+$/g, ''); }
+    else { picked = v; keep = ''; }
+    picked = picked.split('\n').map(function(l){ return window.__timeLine ? __timeLine(l) : l; }).join('\n');
+    if (!picked.trim()) return;
+    var b4 = snapAdd(); var r = addLines(picked, 'etc'); afterAdd(r, b4);
+    if (r.tasks || r.events || r.routines) { ta.value = keep; S.memo = keep; save(); }
+  }, true);
+}
+/* 일정 바로 넣기: "12/20 15시 치과", "내일 오후 2시 미팅", "금요일 회의" */
+function dstr(x){ return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+function parseEv(text){
+  var s = text.trim(), base = new Date(), d = null, m;
+  if ((m = s.match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})(?!\d)/)) || (m = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/))) { var mo = +m[1], da = +m[2]; if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) { var y = base.getFullYear(); if (mo < base.getMonth() + 1 - 2) y++; d = new Date(y, mo - 1, da); s = (s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length)).trim(); } }
+  if (!d && (m = s.match(/(오늘|내일|모레)/))) { d = new Date(); d.setDate(d.getDate() + ({ 오늘: 0, 내일: 1, 모레: 2 })[m[1]]); s = s.replace(m[0], '').trim(); }
+  if (!d && (m = s.match(/(다음\s*주\s*)?([일월화수목금토])요일/))) { var want = '일월화수목금토'.indexOf(m[2]); d = new Date(); var diff = (want - d.getDay() + 7) % 7; if (diff === 0) diff = 7; if (m[1]) diff += (diff <= 7 && want > new Date().getDay() ? 7 : 0); d.setDate(d.getDate() + diff); s = s.replace(m[0], '').trim(); }
+  var tm = ''; if (window.__timeLine) { var tl = __timeLine(s); var mt = tl.match(/^(\d{2}:\d{2}) (.+)$/); if (mt && tl !== s) { tm = mt[1]; s = mt[2]; } }
+  return { date: dstr(d || base), tm: tm, t: s.replace(/\s{2,}/g, ' ').trim() };
+}
+window.__parseEv = parseEv;
+var evPane = document.querySelector('.pane[data-pane="events"]'), toggles = document.getElementById('addToggles');
+if (evPane && toggles) {
+  var f = document.createElement('form'); f.className = 'evquick';
+  f.innerHTML = '<input class="field" id="evQuick" placeholder="+ 일정 바로 넣기 (예: 12/20 15시 치과, 내일 오후 2시 미팅)" autocomplete="off"><button class="btn primary">넣기</button>';
+  evPane.insertBefore(f, toggles);
+  f.addEventListener('submit', function(e){ e.preventDefault(); var i = document.getElementById('evQuick'); var v = i.value.trim(); if (!v) return; var ev = parseEv(v); if (!ev.t) return; ev.id = nid(); S.events.push(ev); save(); i.value = ''; render(); showUndo("'" + ev.t + "' " + md(ev.date) + (ev.tm ? ' ' + ev.tm : '') + '에 넣었어요', function(){ S.events = S.events.filter(function(x){ return x.id !== ev.id; }); save(); render(); }); });
+  f.addEventListener('keydown', function(e){ e.stopPropagation(); });
+}
 })();
 </script>
 </body>
