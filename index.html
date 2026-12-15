@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="rizz-version" content="104">
+<meta name="rizz-version" content="105">
 <title>내 업무</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap">
@@ -678,7 +678,7 @@ body.dropping .panel::after{ content:"여기에 놓으면 파일 가방에 넣�
 </section>
 
 <script>
-var APP_VERSION = 104, REQUIRED_HOST = 5;
+var APP_VERSION = 105, REQUIRED_HOST = 5;
 var CFG = window.__RIZZ || {};
 var host = (window.chrome && window.chrome.webview) ? window.chrome.webview : null;
 function send(m){ if (host) host.postMessage(m); }
@@ -2424,6 +2424,36 @@ if (HOST >= 12) {
   document.addEventListener('click', function(e){ if (window.__bagDragged && Date.now() - window.__bagDragged < 1500 && e.target.closest && e.target.closest('.bagcard')) { e.stopPropagation(); e.preventDefault(); } }, true);
   new MutationObserver(function(){ document.querySelectorAll('.bagcard:not(.dragout)').forEach(function(c){ c.classList.add('dragout'); c.title = '끌어서 바탕화면·폴더에 놓으면 복사돼요'; }); }).observe(document.body, { subtree: true, childList: true });
 }
+})();
+</script>
+
+<script>
+/* 개인용 4 (v105): 받은 할 일. Aside가 보낸 할 일을 3분마다 받아 오늘 할 일에 넣는다. 팀 자료와는 연결되지 않는다. */
+(function(){
+if (!(window.__RIZZ && window.__RIZZ.personal)) return;
+var IU = 'https://vgkveugpjlgmlrenciuv.supabase.co/rest/v1/rpc/', IK = 'sb_publishable_TrsHyW1oCPCaCR-2j4obpA_A1zc-i2L';
+function rpc(fn, body){ return fetch(IU + fn, { method: 'POST', headers: { apikey: IK, Authorization: 'Bearer ' + IK, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ if (!r.ok) throw new Error('inbox ' + r.status); return r.json(); }); }
+var tok = localStorage.getItem('rizz-inbox-key') || '';
+if (!/^[0-9a-f]{32}$/.test(tok)) { var a = new Uint8Array(16); crypto.getRandomValues(a); tok = Array.prototype.map.call(a, function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); localStorage.setItem('rizz-inbox-key', tok); }
+var registered = false, busy = false;
+function check(){
+  if (busy || ui.editing || ui.linkEditing) return;
+  busy = true;
+  var p = registered ? Promise.resolve() : rpc('inbox_register', { p_token: tok, p_name: String(S.me || '') }).then(function(){ registered = true; });
+  p.then(function(){ return rpc('inbox_peek', { p_token: tok }); }).then(function(rows){
+    if (!rows || !rows.length) return;
+    var view = ui.view, b4 = snapAdd(), ids = [], sum = { tasks: 0, events: 0, routines: 0, skipped: 0, details: 0 };
+    ui.view = today();
+    rows.forEach(function(r){ try { var x = addLines(r.text, 'etc'); ['tasks','events','routines','skipped','details'].forEach(function(k){ sum[k] += x[k] || 0; }); ids.push(r.id); } catch (e) {} });
+    ui.view = view; save(); render();
+    if (!ids.length) return;
+    return rpc('inbox_ack', { p_token: tok, p_ids: ids }).then(function(){
+      if (sum.tasks || sum.events) { send('notify\n받은 할 일 ' + sum.tasks + '개를 오늘 할 일에 넣었어요'); try { afterAdd(sum, b4); } catch (e) {} }
+    });
+  }).catch(function(){}).then(function(){ busy = false; });
+}
+setTimeout(check, 4000); setInterval(check, 180000);
+window.__inboxCheck = check;
 })();
 </script>
 </body>
