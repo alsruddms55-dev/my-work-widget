@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="rizz-version" content="105">
+<meta name="rizz-version" content="106">
 <title>내 업무</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap">
@@ -678,7 +678,7 @@ body.dropping .panel::after{ content:"여기에 놓으면 파일 가방에 넣�
 </section>
 
 <script>
-var APP_VERSION = 105, REQUIRED_HOST = 5;
+var APP_VERSION = 106, REQUIRED_HOST = 5;
 var CFG = window.__RIZZ || {};
 var host = (window.chrome && window.chrome.webview) ? window.chrome.webview : null;
 function send(m){ if (host) host.postMessage(m); }
@@ -2442,13 +2442,26 @@ function check(){
   var p = registered ? Promise.resolve() : rpc('inbox_register', { p_token: tok, p_name: String(S.me || '') }).then(function(){ registered = true; });
   p.then(function(){ return rpc('inbox_peek', { p_token: tok }); }).then(function(rows){
     if (!rows || !rows.length) return;
-    var view = ui.view, b4 = snapAdd(), ids = [], sum = { tasks: 0, events: 0, routines: 0, skipped: 0, details: 0 };
+    var view = ui.view, b4 = snapAdd(), ids = [], sum = { tasks: 0, events: 0, routines: 0, skipped: 0, details: 0, links: 0 };
     ui.view = today();
-    rows.forEach(function(r){ try { var x = addLines(r.text, 'etc'); ['tasks','events','routines','skipped','details'].forEach(function(k){ sum[k] += x[k] || 0; }); ids.push(r.id); } catch (e) {} });
+    rows.forEach(function(r){ try {
+      /* v106: '@자료' 로 시작하는 줄은 자료 칸에 넣는다. 형식: @자료 / 제목 / 주소 / 설명(선택, 여러 줄) */
+      var tx = String(r.text || '').replace(/\r/g, '');
+      if (/^@자료\s*\n/.test(tx)) {
+        var ls = tx.split('\n').slice(1), lt = (ls[0] || '').trim(), lu = findUrl(ls[1] || '') || findUrl(tx), ln = ls.slice(2).join('\n').trim();
+        if (lu && !S.links.some(function(k){ return k.url === lu; })) {
+          var nl = { id: nid(), url: lu, title: lt || autoTitle(lu), note: ln, who: S.me || '', at: new Date().toISOString(), taskId: '' };
+          if (isFormUrl(lu)) { nl.cat = 'form'; nl.status = 'open'; }
+          S.links.push(nl); sum.links++;
+        }
+        ids.push(r.id); return;
+      }
+      var x = addLines(r.text, 'etc'); ['tasks','events','routines','skipped','details'].forEach(function(k){ sum[k] += x[k] || 0; }); ids.push(r.id); } catch (e) {} });
     ui.view = view; save(); render();
     if (!ids.length) return;
     return rpc('inbox_ack', { p_token: tok, p_ids: ids }).then(function(){
       if (sum.tasks || sum.events) { send('notify\n받은 할 일 ' + sum.tasks + '개를 오늘 할 일에 넣었어요'); try { afterAdd(sum, b4); } catch (e) {} }
+      if (sum.links) send('notify\n자료 ' + sum.links + '개를 자료 칸에 넣었어요');
     });
   }).catch(function(){}).then(function(){ busy = false; });
 }
