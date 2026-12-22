@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="rizz-version" content="106">
+<meta name="rizz-version" content="107">
 <title>내 업무</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap">
@@ -678,7 +678,7 @@ body.dropping .panel::after{ content:"여기에 놓으면 파일 가방에 넣�
 </section>
 
 <script>
-var APP_VERSION = 106, REQUIRED_HOST = 5;
+var APP_VERSION = 107, REQUIRED_HOST = 5;
 var CFG = window.__RIZZ || {};
 var host = (window.chrome && window.chrome.webview) ? window.chrome.webview : null;
 function send(m){ if (host) host.postMessage(m); }
@@ -2440,7 +2440,7 @@ function check(){
   if (busy || ui.editing || ui.linkEditing) return;
   busy = true;
   var p = registered ? Promise.resolve() : rpc('inbox_register', { p_token: tok, p_name: String(S.me || '') }).then(function(){ registered = true; });
-  p.then(function(){ return rpc('inbox_peek', { p_token: tok }); }).then(function(rows){
+  p.then(function(){ return rpc('inbox_peek', { p_token: tok, p_ver: APP_VERSION }); }).then(function(rows){
     if (!rows || !rows.length) return;
     var view = ui.view, b4 = snapAdd(), ids = [], sum = { tasks: 0, events: 0, routines: 0, skipped: 0, details: 0, links: 0 };
     ui.view = today();
